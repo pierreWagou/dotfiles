@@ -23,18 +23,6 @@ unsetopt HIST_IGNORE_ALL_DUPS
 unsetopt HIST_SAVE_NO_DUPS
 
 # -----------------------------------------------------------------------------
-# Tmux Package Manager (TPM) Initialization
-# ---------------------------------------------------------------------------
-
-TPM_DIR="$XDG_CONFIG_HOME/tmux/plugins/tpm"
-
-# Download TPM, if it's not there yet
-if [ ! -d "$TPM_DIR" ]; then
-   mkdir -p "$(dirname "$TPM_DIR")"
-   git clone https://github.com/tmux-plugins/tpm "$TPM_DIR"
-fi
-
-# -----------------------------------------------------------------------------
 # Plugins (via Sheldon)
 # ---------------------------------------------------------------------------
 if command -v sheldon &>/dev/null; then
@@ -85,23 +73,19 @@ fi
 command -v gpg-connect-agent &>/dev/null && \
   gpg-connect-agent --quiet updatestartuptty /bye > /dev/null
 
-# Ghostty shell integration
-if [[ -n $GHOSTTY_RESOURCES_DIR ]]; then
-  source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
-fi
-
-# Mise (polyglot tool manager)
-export MISE_IGNORED_CONFIG_PATHS="$HOME/.local/share/chezmoi"
-command -v mise &>/dev/null && eval "$(mise activate zsh)"
-
-# Fast Node Manager
+# Fast Node Manager (initialized before mise so mise shims take precedence:
+# per-directory .node-version files then resolve through mise everywhere)
 if command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env --use-on-cd --shell zsh)"
 fi
 
+# Mise (polyglot tool manager) — activated last so its shims win over fnm
+export MISE_IGNORED_CONFIG_PATHS="$HOME/.local/share/chezmoi"
+command -v mise &>/dev/null && eval "$(mise activate zsh)"
+
 # Worktrunk shell integration
-if command -v wt >/dev/null 2>&1 || [[ -n "${WORKTRUNK_BIN:-}" ]]; then
-  eval "$(wt config shell init -y zsh)"
+if command -v wt >/dev/null 2>&1; then
+  eval "$(command wt config shell init zsh)"
 fi
 
 # -----------------------------------------------------------------------------
